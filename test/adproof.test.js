@@ -218,6 +218,8 @@ test('MCP server: lists tools, checks text, refuses paths outside the project', 
     { jsonrpc: '2.0', id: 2, method: 'tools/list' },
     { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'adproof_check', arguments: { text: 'Are you over 50?', platform: 'meta' } } },
     { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'adproof_check', arguments: { path: '../../../../etc/passwd' } } },
+    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'adproof_check', arguments: { path: '../does-not-exist-anywhere.json' } } },
+    { jsonrpc: '2.0', id: 6, method: 'tools/call', params: { name: 'adproof_check', arguments: { path: '/etc/hostname' } } },
   ].map((m) => JSON.stringify(m)).join('\n');
   const out = spawnSync('node', [bin, 'mcp'], { input: `${msgs}\n`, encoding: 'utf8', cwd: root });
   const lines = out.stdout.trim().split('\n').map((l) => JSON.parse(l));
@@ -225,6 +227,8 @@ test('MCP server: lists tools, checks text, refuses paths outside the project', 
   assert.match(lines[2].result.content[0].text, /AP-P01/);
   assert.equal(lines[3].result.isError, true);
   assert.match(lines[3].result.content[0].text, /outside the project/);
+  assert.match(lines[4].result.content[0].text, /outside the project/);
+  assert.match(lines[5].result.content[0].text, /outside the project/);
 });
 
 test('hardening: option-like git refs and prototype keys are refused', async () => {

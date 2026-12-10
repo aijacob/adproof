@@ -50,10 +50,17 @@ const TOOLS = [
 
 let ROOT = process.cwd();
 
+const inside = (child, parent) => child === parent || child.startsWith(parent + sep);
+
+// Check the boundary before touching the file system, so a path outside the project
+// is refused the same way whether or not it exists, then again after resolving symlinks.
 async function safePath(p) {
-  const full = await realpath(resolve(ROOT, p));
   const root = await realpath(ROOT);
-  if (full !== root && !full.startsWith(root + sep)) throw new Error('path is outside the project folder');
+  const lexical = resolve(root, String(p));
+  if (!inside(lexical, root) && !inside(resolve(ROOT, String(p)), resolve(ROOT))) throw new Error('path is outside the project folder');
+  let full;
+  try { full = await realpath(lexical); } catch { throw new Error('file not found in the project folder'); }
+  if (!inside(full, root)) throw new Error('path is outside the project folder');
   return full;
 }
 
