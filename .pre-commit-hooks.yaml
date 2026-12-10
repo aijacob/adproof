@@ -1,0 +1,8 @@
+- id: adproof
+  name: adproof ad copy linter
+  description: Lint ad copy files (JSON, CSV, Markdown ad blocks) for Meta, Google Ads, LinkedIn and TikTok.
+  entry: adproof check
+  args: [--fail-on, high, --quiet]
+  language: node
+  files: (^|/)(ads|campaigns?|ad-copy)/.*\.(json|csv|tsv|md)$|\.ads\.(json|md|csv)$
+  require_serial: true

@@ -1,0 +1,59 @@
+{
+  "name": "adproof",
+  "version": "1.0.0",
+  "description": "Ad copy linter for Meta, Google Ads, LinkedIn and TikTok. Character limits, policy risk phrases, hook strength, CTA fit to objective, Andromeda creative diversity and rewrite briefs. Zero dependencies. CLI, GitHub Action, MCP server and Claude skill.",
+  "type": "module",
+  "bin": {
+    "adproof": "bin/adproof.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "SKILL.md",
+    "references",
+    "schema.json",
+    ".pre-commit-hooks.yaml"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ad-copy",
+    "ads",
+    "meta-ads",
+    "facebook-ads",
+    "google-ads",
+    "linkedin-ads",
+    "tiktok-ads",
+    "andromeda",
+    "advantage-plus",
+    "performance-max",
+    "responsive-search-ads",
+    "ad-policy",
+    "copywriting",
+    "marketing",
+    "lint",
+    "claude-skill",
+    "agent-skill",
+    "github-action",
+    "mcp",
+    "sarif"
+  ],
+  "author": "Athul Iyju Jacob (https://athuliyjujacob.com)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/adproof.git"
+  },
+  "homepage": "https://github.com/aijacob/adproof#readme",
+  "bugs": {
+    "url": "https://github.com/aijacob/adproof/issues"
+  }
+}

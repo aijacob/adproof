@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/aijacob/adproof/main/schema.json",
+  "title": "adproof ads file",
+  "description": "Ads to lint with adproof. Field names are flexible (primaryText, body, intro and caption all mean primary text); these are the canonical ones.",
+  "type": "object",
+  "properties": {
+    "brand": { "type": "string", "description": "Brand name. Hooks that open with it score lower." },
+    "product": { "type": "string", "description": "What is being sold. adproof checks the copy names it (retrieval clarity)." },
+    "audience": { "type": "string", "description": "Who the ads are for. Used in rewrite briefs." },
+    "keywords": { "type": "array", "items": { "type": "string" }, "description": "Google keywords that should appear in headlines." },
+    "allow": { "type": "array", "items": { "type": "string" }, "description": "Claims you can prove or terms to skip, e.g. \"#1 rated\"." },
+    "ignore": { "type": "array", "items": { "type": "string", "pattern": "^AP-[A-Z]\\d{2}$" }, "description": "Rule ids to skip for every ad." },
+    "defaults": { "$ref": "#/$defs/meta", "description": "Platform, format, objective and CTA for ads that do not set them." },
+    "specs": { "type": "object", "description": "Override limits, e.g. { \"meta\": { \"single\": { \"headline\": { \"visible\": 35 } } } }." },
+    "ads": { "type": "array", "items": { "$ref": "#/$defs/ad" } }
+  },
+  "required": ["ads"],
+  "$defs": {
+    "text": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "string" }, { "type": "object", "properties": { "text": { "type": "string" }, "pin": { "type": "integer", "minimum": 1, "maximum": 3 } }, "required": ["text"] }] } }] },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "platform": { "type": "string", "enum": ["meta", "facebook", "instagram", "google", "linkedin", "tiktok"] },
+        "format": { "type": "string", "description": "meta: single, reels, carousel, collection, threads. google: rsa, pmax, demand-gen, assets. linkedin: single, carousel, text, message, conversation, event, leadform. tiktok: in-feed, spark-pull, spark-push, topview." },
+        "objective": { "type": "string", "description": "awareness, traffic, engagement, leads, app_promotion, sales, job_applicants (platform names also work)." },
+        "cta": { "type": "string", "description": "The CTA button, e.g. \"Shop Now\"." }
+      }
+    },
+    "ad": {
+      "allOf": [{ "$ref": "#/$defs/meta" }],
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "url": { "type": "string", "format": "uri", "description": "Landing page, checked with --landing." },
+        "angle": { "type": "string", "enum": ["pain", "outcome", "proof", "offer", "feature", "story", "comparison", "objection", "identity", "urgency", "education"] },
+        "persona": { "type": "string", "description": "Who this ad is for. Ads with different personas are never grouped as one concept." },
+        "aiGenerated": { "type": "boolean", "description": "Reminds you to switch on the platform's AI label." },
+        "ignore": { "type": "array", "items": { "type": "string" } },
+        "primary": { "$ref": "#/$defs/text" },
+        "headline": { "$ref": "#/$defs/text" },
+        "longHeadline": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "businessName": { "type": "string" },
+        "displayName": { "type": "string" },
+        "path1": { "type": "string" },
+        "path2": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "cards": { "type": "array", "items": { "type": "object", "properties": { "headline": { "type": "string" }, "description": { "type": "string" } } } }
+      }
+    }
+  }
+}

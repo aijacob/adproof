@@ -1,0 +1,93 @@
+name: adproof ad copy linter
+description: Lint Meta, Google Ads, LinkedIn and TikTok ad copy. Limits, policy risk, hooks, CTA fit, Andromeda diversity. Annotates PRs.
+author: Athul Iyju Jacob
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  files:
+    description: Space-separated ad files, folders or quoted globs (JSON, CSV, Markdown ad blocks), for example "ads/" or "campaigns/**/*.md".
+    required: true
+  platform:
+    description: Default platform for ads that do not say (meta, google, linkedin, tiktok).
+    required: false
+    default: ''
+  min-score:
+    description: Fail if any ad scores below this (0 to 100). 0 never fails on score.
+    required: false
+    default: '0'
+  fail-on:
+    description: Fail on any finding at this severity or worse. One of "high", "medium", "low" or "none".
+    required: false
+    default: 'high'
+  keywords:
+    description: Comma-separated Google keywords that should appear in headlines.
+    required: false
+    default: ''
+  product:
+    description: What you sell, checked for in the copy.
+    required: false
+    default: ''
+  ignore:
+    description: Comma-separated rule ids to skip (for example "AP-S02,AP-P09").
+    required: false
+    default: ''
+  changed-only:
+    description: On pull requests, only check ad files changed against the base branch. "true" or "false".
+    required: false
+    default: 'false'
+  sarif:
+    description: Also write a SARIF file at this path, for github/codeql-action/upload-sarif.
+    required: false
+    default: ''
+  html:
+    description: Also write a shareable HTML report at this path (upload it with actions/upload-artifact).
+    required: false
+    default: ''
+
+outputs:
+  score:
+    description: Lowest score across all checked ads.
+    value: ${{ steps.adproof.outputs.score }}
+  verdict:
+    description: Verdict for the lowest-scoring ad.
+    value: ${{ steps.adproof.outputs.verdict }}
+  ads:
+    description: Number of ads checked.
+    value: ${{ steps.adproof.outputs.ads }}
+
+runs:
+  using: composite
+  steps:
+    - id: adproof
+      shell: bash
+      # Inputs travel as environment variables, never pasted into the script, so a
+      # crafted input cannot inject shell commands. The action never fetches landing pages.
+      env:
+        AP_FILES: ${{ inputs.files }}
+        AP_PLATFORM: ${{ inputs.platform }}
+        AP_MIN: ${{ inputs.min-score }}
+        AP_FAIL_ON: ${{ inputs.fail-on }}
+        AP_KEYWORDS: ${{ inputs.keywords }}
+        AP_PRODUCT: ${{ inputs.product }}
+        AP_IGNORE: ${{ inputs.ignore }}
+        AP_CHANGED: ${{ inputs.changed-only }}
+        AP_SARIF: ${{ inputs.sarif }}
+        AP_HTML: ${{ inputs.html }}
+      run: |
+        args=(--format github --min-score "$AP_MIN" --fail-on "$AP_FAIL_ON")
+        [ -n "$AP_PLATFORM" ] && args+=(--platform "$AP_PLATFORM")
+        [ -n "$AP_KEYWORDS" ] && args+=(--keywords "$AP_KEYWORDS")
+        [ -n "$AP_PRODUCT" ] && args+=(--product "$AP_PRODUCT")
+        [ -n "$AP_IGNORE" ] && args+=(--ignore "$AP_IGNORE")
+        [ -n "$AP_SARIF" ] && args+=(--sarif "$AP_SARIF")
+        [ -n "$AP_HTML" ] && args+=(--html "$AP_HTML")
+        if [ "$AP_CHANGED" = "true" ] && [ -n "$GITHUB_BASE_REF" ]; then
+          git fetch --no-tags --depth=200 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
+          args+=(--changed "origin/$GITHUB_BASE_REF")
+        fi
+        set -f
+        read -r -a targets <<< "$AP_FILES"
+        set +f
+        node "$GITHUB_ACTION_PATH/bin/adproof.js" check "${targets[@]}" "${args[@]}"
