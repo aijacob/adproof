@@ -139,7 +139,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: aijacob/adproof@v1
+      - uses: aijacob/adproof@v1.0.0
         with:
           files: ads/
           min-score: '80'
