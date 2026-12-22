@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir, devNull } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadText, loadFile, check, fix } from '../src/index.js';
@@ -274,4 +274,47 @@ test('examples: the starter file is clean and the draft is not', async () => {
   assert.ok(r.reports.every((x) => x.verdict !== 'fix before launch'), r.reports.map((x) => `${x.id} ${x.score} ${x.findings.map((f) => f.id)}`).join('\n'));
   const d = await check(await loadFile(join(root, 'examples/fernwood/launch-draft.md')));
   assert.ok(d.totals.min < 30);
+});
+
+test('google: ® ™ © are not emoji and fix keeps them', async () => {
+  const text = 'headline: Acme® Trail Boots™ ©\ndescription: Waterproof boots for long days.';
+  assert.ok(!ids(await run(text, { platform: 'google' })).includes('AP-E04'));
+  const out = fix(loadText(text, { platform: 'google' })).results[0].fixed.fields;
+  assert.deepEqual(out.headline, ['Acme® Trail Boots™ ©']);
+});
+
+test('google: flags and keycaps are emoji, flagged and stripped', async () => {
+  for (const emoji of ['🇦🇪', '1️⃣', '®️']) {
+    const text = `headline: ${emoji} Trail Boots\ndescription: Waterproof boots for long days.`;
+    assert.ok(ids(await run(text, { platform: 'google' })).includes('AP-E04'), emoji);
+    const out = fix(loadText(text, { platform: 'google' })).results[0].fixed.fields;
+    assert.deepEqual(out.headline, ['Trail Boots'], emoji);
+  }
+});
+
+test('fix keeps the acronyms check knows and still lowers shouted words', () => {
+  const out = fix(loadText('headline: GDPR HTML NASA in NYC FAST\ndescription: Book a review this week.', { platform: 'google' })).results[0].fixed.fields;
+  assert.deepEqual(out.headline, ['GDPR HTML NASA in NYC Fast']);
+});
+
+test('CLI: --changed finds non-ASCII file names, also from a subfolder', () => {
+  const repo = mkdtempSync(join(tmpdir(), 'adproof-git-'));
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: repo, env, stdio: 'pipe' });
+  try {
+    git('init', '-q');
+    git('commit', '-q', '--allow-empty', '-m', 'base');
+    git('branch', 'base');
+    mkdirSync(join(repo, 'ads'));
+    writeFileSync(join(repo, 'ads', 'عرض.md'), 'headline: This headline is far too long for a Google search ad\ndescription: Order today.\n');
+    git('add', '.');
+    git('commit', '-q', '-m', 'add ad');
+    for (const [cwd, target] of [[repo, 'ads'], [join(repo, 'ads'), '.']]) {
+      const r = spawnSync('node', [bin, 'check', target, '--platform', 'google', '--changed', 'base'], { cwd, env, encoding: 'utf8' });
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stdout, /AP-L01/);
+    }
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
 });
