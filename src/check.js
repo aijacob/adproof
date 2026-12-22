@@ -3,7 +3,7 @@
 
 import { getSpec, resolveObjective, ctaIntent, FIT, BEST_CTAS, PLATFORMS, CHECKED } from './specs.js';
 import {
-  countChars, cutAt, emojis, firstLine, sentences, words, readingGrade, latinShare, contentWords, jaccard, shingles, clip,
+  countChars, cutAt, emojis, firstLine, sentences, words, readingGrade, latinShare, contentWords, jaccard, shingles, clip, ACRONYMS,
 } from './text.js';
 import { PHRASES, personalAttributes, matchSpecial, SPECIAL_NOTE, SPECIAL_SEV, PERSONAL_SEV } from './policy.js';
 import { scoreHook, hookType, angleOf, ANGLES, HOOK_TYPES, copyCtas, lastCopyCta, BUZZ } from './hook.js';
@@ -11,10 +11,6 @@ import { RULES } from './rules.js';
 
 export const WEIGHT = { high: 15, medium: 6, low: 2, info: 0 };
 const SEV_ORDER = { high: 0, medium: 1, low: 2, info: 3 };
-const ACRONYMS = new Set(('AI API APP B2B B2C BBQ CEO CFO CMO COO CPA CPC CRM CSS CTA CTO DIY DM ESG EU FAQ GCC GCSE GDPR GPS HD HR HTML '
-  + 'IB IELTS IGCSE IOS IOT IPO IT KPI KSA LED LLC MBA NFC NHS PDF PE PHD PR QA RAM ROI SAAS SAT SEO SKU SMS SQL SSD STEAM STEM '
-  + 'SUV TV UAE UK UN USA USB US UX UI VAT VIP VR AR XL XXL 4K 5G 3D NYC LA ASAP OK TOEFL CBSE ICSE KHDA ADEK SPEA DET MOE PSG FIFA NBA NFL').split(' '));
-
 const field = (canon, i, label) => (i === undefined ? label : `${label} ${i + 1}`);
 
 function mk(id, severity, detail, extra = {}) {
