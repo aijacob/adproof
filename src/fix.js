@@ -11,7 +11,8 @@ const ACRONYM = /^(?:AI|API|B2B|B2C|CEO|CRM|DIY|FAQ|GCC|HR|IELTS|IGCSE|KPI|KSA|M
 // Ordered from least to most noticeable. Each is lossless in meaning.
 const COMPRESS = [
   [/\s+/g, ' '],
-  [/(?<=\s)(?:very|really|truly|actually|basically|literally|simply|just|totally|completely|absolutely) (?=\w)/gi, ''],
+  // Not after a negation: "not completely free" and "not just another" mean something else without it.
+  [/(?<=\s)(?<!\b(?:not|no|never|nor|without|hardly|isn't|aren't|wasn't|don't|doesn't|won't|can't)\s)(?:very|really|truly|actually|basically|literally|simply|just|totally|completely|absolutely) (?=\w)/gi, ''],
   [/\bin order to\b/gi, 'to'],
   [/\bas well as\b/gi, 'and'],
   [/\ba lot of\b/gi, 'lots of'],
@@ -34,7 +35,8 @@ const COMPRESS = [
   [/\bwill not\b/gi, "won't"],
   [/\blet us\b/gi, "let's"],
   [/\bpercent\b/gi, '%'],
-  [/\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|fifty|hundred)\b/gi, (m) => NUM[m.toLowerCase()] || m],
+  // Only number words used as a count before a noun ("three steps"), never "no one", "the one" or "one of".
+  [/(?<!\b(?:no|any|every|each|some|the|this|that|which|other|another)\s)\b(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|fifty|hundred)\b(?=\s+[\p{L}\p{N}$€£])(?!\s+(?:of|another|and|or|by|at|to|in|on|is|was|who|that)\b)/giu, (m) => NUM[m.toLowerCase()] || m],
   [/\bminutes\b/gi, 'mins'],
   [/\bhours\b/gi, 'hrs'],
   [/\s+([,.!?;:])/g, '$1'],
