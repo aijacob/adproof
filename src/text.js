@@ -45,16 +45,24 @@ export function cutAt(s, limit, width = 'single') {
   return out;
 }
 
-export const EMOJI = /\p{Extended_Pictographic}/u;
-export const EMOJI_G = /\p{Extended_Pictographic}️?/gu;
+// What counts as emoji: pictographs, flags (regional indicators) and keycaps. © ® ™ are
+// ordinary text unless U+FE0F asks for the emoji form.
+const EMOJI_SRC = String.raw`(?:\p{Regional_Indicator}{1,2}|[#*0-9]\uFE0F?\u20E3|(?![©®™](?!\uFE0F))\p{Extended_Pictographic}\uFE0F?\p{Emoji_Modifier}?[\u{E0020}-\u{E007F}]*)`;
+export const EMOJI = new RegExp(EMOJI_SRC, 'u');
+export const EMOJI_G = new RegExp(EMOJI_SRC, 'gu');
 
 export function emojis(s) {
-  return (s || '').match(/\p{Extended_Pictographic}/gu) || [];
+  return (s || '').match(EMOJI_G) || [];
 }
 
 export function stripEmoji(s) {
-  return (s || '').replace(/[‍️]/g, '').replace(/\p{Extended_Pictographic}/gu, '').replace(/[ \t]{2,}/g, ' ').trim();
+  return (s || '').replace(EMOJI_G, '').replace(/[\u200D\uFE0F]/g, '').replace(/[ \t]{2,}/g, ' ').trim();
 }
+
+// Capitals that are names, not shouting.
+export const ACRONYMS = new Set(('AI API APP B2B B2C BBQ CEO CFO CMO COO CPA CPC CRM CSS CTA CTO DIY DM ESG EU FAQ GCC GCSE GDPR GPS HD HR HTML '
+  + 'IB IELTS IGCSE IOS IOT IPO IT KPI KSA LED LLC MBA NASA NFC NHS PDF PE PHD PR QA RAM ROI SAAS SAT SEO SKU SMS SQL SSD STEAM STEM '
+  + 'SUV TV UAE UK UN USA USB US UX UI VAT VIP VR AR XL XXL 4K 5G 3D NYC LA ASAP OK TOEFL CBSE ICSE KHDA ADEK SPEA DET MOE PSG FIFA NBA NFL').split(' '));
 
 // Share of letters that are Latin script. Hook and style heuristics are written for
 // English; for Arabic, Hindi, CJK and so on we keep limits and policy checks only.
