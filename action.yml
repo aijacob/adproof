@@ -84,7 +84,11 @@ runs:
         [ -n "$AP_SARIF" ] && args+=(--sarif "$AP_SARIF")
         [ -n "$AP_HTML" ] && args+=(--html "$AP_HTML")
         if [ "$AP_CHANGED" = "true" ] && [ -n "$GITHUB_BASE_REF" ]; then
-          git fetch --no-tags --depth=200 origin "$GITHUB_BASE_REF" >/dev/null 2>&1 || true
+          # A default checkout is one commit deep, which has no merge base to diff from.
+          if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+            git fetch --no-tags --unshallow origin "$(git rev-parse HEAD)" >/dev/null 2>&1 || true
+          fi
+          git fetch --no-tags origin "+refs/heads/$GITHUB_BASE_REF:refs/remotes/origin/$GITHUB_BASE_REF" >/dev/null 2>&1 || true
           args+=(--changed "origin/$GITHUB_BASE_REF")
         fi
         set -f
