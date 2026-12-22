@@ -2,7 +2,9 @@
 // The score is a pre-flight signal for which lines to rework first, not a prediction
 // of CTR: real hook strength is decided by the audience, so test the winners.
 
-import { words, firstLine, latinShare, countChars } from './text.js';
+import { words, firstLine, latinShare, countChars, EMOJI } from './text.js';
+
+const LEADING_EMOJI = new RegExp(`^[^\\p{L}\\p{N}]*${EMOJI.source}`, 'u');
 
 export const HOOK_TYPES = {
   question: 'Question',
@@ -95,7 +97,7 @@ export function scoreHook(text, { brand, visible, width } = {}) {
   if (buzz.length) add(-8 * Math.min(2, buzz.length), `vague words: ${[...new Set(buzz.map((b) => b.toLowerCase()))].join(', ')}`);
   if (/!{2,}|\?{2,}/.test(hook)) add(-5, 'stacked punctuation');
   if (/^[A-Z\s\d!?.,'-]{12,}$/.test(hook)) add(-8, 'all caps');
-  if (/^[^\p{L}\p{N}]*\p{Extended_Pictographic}/u.test(hook)) add(-2, 'starts with emoji (fine on social, adds nothing)');
+  if (LEADING_EMOJI.test(hook)) add(-2, 'starts with emoji (fine on social, adds nothing)');
   if (visible && countChars(hook, width) > visible) add(-10, `opener runs past the ${visible}-character fold`);
 
   out.score = Math.max(0, Math.min(100, Math.round(out.score)));
