@@ -4,9 +4,7 @@
 // a policy-risky claim, a CTA mismatch) is left for a human or for the Claude skill.
 
 import { getSpec } from './specs.js';
-import { countChars, stripEmoji } from './text.js';
-
-const ACRONYM = /^(?:AI|API|B2B|B2C|CEO|CRM|DIY|FAQ|GCC|HR|IELTS|IGCSE|KPI|KSA|MBA|PDF|PR|ROI|SAAS|SEO|SMS|STEAM|STEM|UAE|UK|USA|US|UX|UI|VAT|VIP|VR|AR|NASA|KHDA|CBSE|ICSE|TOEFL|FIFA|NBA|NFL)$/;
+import { countChars, stripEmoji, EMOJI, ACRONYMS } from './text.js';
 
 // Ordered from least to most noticeable. Each is lossless in meaning.
 const COMPRESS = [
@@ -72,14 +70,14 @@ function basicFixes(t, { platform, field, spec }) {
     r(/([!?])\1+/g, '$1', 'repeated punctuation');
     r(/!\?|\?!/g, '?', 'repeated punctuation');
     if (spec?.noExclaimIn?.includes(field)) r(/!/g, '', 'exclamation in headline');
-    if (/\p{Extended_Pictographic}/u.test(s)) { s = stripEmoji(s); reasons.push('emoji'); }
-    r(/\b([A-Z])([A-Z'’]{3,})\b/g, (m, a, b) => (ACRONYM.test(m) ? m : a + b.toLowerCase()), 'capitals for emphasis');
+    if (EMOJI.test(s)) { s = stripEmoji(s); reasons.push('emoji'); }
+    r(/\b([A-Z])([A-Z'’]{3,})\b/g, (m, a, b) => (ACRONYMS.has(m) ? m : a + b.toLowerCase()), 'capitals for emphasis');
   } else {
     r(/([!?])\1+/g, '$1', 'repeated punctuation');
   }
   if (platform === 'tiktok') {
     if (field === 'displayName' || spec?.noEmoji || !spec?.spark) {
-      if (/\p{Extended_Pictographic}/u.test(s)) { s = stripEmoji(s); reasons.push('emoji'); }
+      if (EMOJI.test(s)) { s = stripEmoji(s); reasons.push('emoji'); }
     }
     if (spec?.noHashtags && field === 'primary') {
       r(/(?:^|\s)#[\p{L}\p{N}_]+/gu, '', 'hashtags');
