@@ -175,7 +175,10 @@ async function loadTargets(a) {
     if (!/^[\w./~^@{}-]+$/.test(a.changed) || a.changed.startsWith('-')) fail('--changed takes a git ref like origin/main');
     let changed;
     try {
-      changed = new Set(execFileSync('git', ['diff', '--name-only', '--diff-filter=ACMR', `${a.changed}...HEAD`], { encoding: 'utf8' }).split('\n').filter(Boolean).map((p) => resolve(p)));
+      // git lists paths from the repository root; -z keeps non-ASCII names unquoted.
+      const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+      const top = git('rev-parse', '--show-toplevel').replace(/\r?\n$/, '');
+      changed = new Set(git('-c', 'diff.relative=false', 'diff', '-z', '--name-only', '--diff-filter=ACMR', `${a.changed}...HEAD`).split('\0').filter(Boolean).map((p) => resolve(top, p)));
     } catch { fail(`could not diff against ${a.changed}`); }
     targets = targets.filter((t) => t.path === '-' || changed.has(resolve(t.path)));
   }
