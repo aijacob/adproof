@@ -92,9 +92,14 @@ function pushField(ad, canon, value, index) {
 function finish(ad, defaults, i) {
   for (const k of Object.keys(ad.fields)) ad.fields[k] = ad.fields[k].filter((x) => typeof x === 'string' && x);
   for (const k of Object.keys(ad.fields)) if (!ad.fields[k].length) delete ad.fields[k];
-  ad.platform = resolvePlatform(ad.platform || defaults.platform) || inferPlatform(ad) || null;
-  ad.format = ad.platform ? resolveFormat(ad.platform, ad.format || defaults.format) : null;
-  ad.formatRaw = ad.format;
+  const platformRaw = ad.platform || defaults.platform;
+  const formatRaw = ad.format || defaults.format;
+  ad.platform = resolvePlatform(platformRaw) || null;
+  // A platform that was set but isn't recognised is reported by check, never guessed.
+  if (platformRaw && !ad.platform) ad.platformRaw = String(platformRaw);
+  else if (!ad.platform) ad.platform = inferPlatform(ad) || null;
+  ad.format = ad.platform ? resolveFormat(ad.platform, formatRaw) : null;
+  ad.formatRaw = formatRaw ? String(formatRaw) : ad.format;
   ad.objective = ad.objective || defaults.objective || null;
   ad.cta = ad.cta || defaults.cta || null;
   ad.id = String(ad.id || ad.name || `ad-${i + 1}`);
