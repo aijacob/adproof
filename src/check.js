@@ -56,7 +56,11 @@ export function checkAd(ad, ctx = {}, opts = {}) {
   const parts = allText(ad);
   const brand = ctx.brand || '';
 
-  if (!spec) {
+  if (ad.platformRaw) {
+    add(mk('AP-L07', 'high', `Platform "${ad.platformRaw}" is not one adproof knows, so limits and platform rules were skipped. Use meta, google, linkedin or tiktok.`, { field: 'platform' }));
+  } else if (platform && ad.formatRaw && !ad.format) {
+    add(mk('AP-L07', 'high', `Format "${ad.formatRaw}" is not a known ${PLATFORMS[platform].name} format, so it was checked as ${PLATFORMS[platform].defaultFormat}. Run \`adproof specs ${platform}\` for the list.`, { field: 'format' }));
+  } else if (!spec) {
     add(mk('AP-L07', 'info', platform
       ? `Format "${ad.formatRaw || ad.format}" is not a known ${PLATFORMS[platform].name} format. Limits skipped.`
       : 'No platform set, so limits and platform rules were skipped. Add `platform: meta|google|linkedin|tiktok`.'));
