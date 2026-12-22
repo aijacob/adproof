@@ -165,6 +165,33 @@ test('safe fixes never change claims; --fit compresses losslessly', async () => 
   assert.match(c.text, /10 cups/);
 });
 
+test('--fit keeps negations and only turns counts into digits (#1)', () => {
+  const squeeze = (t) => compress(t, 10, 'single').text;
+  assert.equal(squeeze('This plan is not completely free'), 'This plan is not completely free');
+  assert.equal(squeeze('Not just another coffee subscription'), 'Not just another coffee subscription');
+  assert.equal(squeeze('No one brews cold coffee like we do'), 'No one brews cold coffee like we do');
+  assert.equal(squeeze('Get one of the best brews'), 'Get one of the best brews');
+  assert.equal(squeeze('The one cold brew you need'), 'The one cold brew you need');
+  assert.equal(squeeze('Brew in three simple steps today'), 'Brew in 3 simple steps today');
+  assert.equal(squeeze('Totally free for three months'), 'Totally free for 3 months');
+});
+
+test('a misspelled platform or format in a file is a high finding, not a silent pass (#2)', async () => {
+  const typo = await run(JSON.stringify({ ads: [{ platform: 'gogle', headline: 'Cold brew kits', description: 'FREE!!! Click here' }] }));
+  const p = typo.reports[0].findings.find((f) => f.id === 'AP-L07');
+  assert.equal(p.severity, 'high');
+  assert.match(p.detail, /"gogle"/);
+  const fmt = await run(JSON.stringify({ ads: [{ platform: 'google', format: 'pmx', headline: ['Cold brew kits', 'Brew at home', 'Ships free'], description: ['Slow cold brew in 12 hours.', 'Order today.'] }] }));
+  const f = fmt.reports[0].findings.find((x) => x.id === 'AP-L07');
+  assert.equal(f.severity, 'high');
+  assert.match(f.detail, /"pmx"/);
+  const ok = await run(JSON.stringify({ ads: [{ platform: 'google', format: 'rsa', headline: ['Cold brew kits', 'Brew at home', 'Ships free'], description: ['Slow cold brew in 12 hours.', 'Order today.'] }] }));
+  assert.ok(!ids(ok).includes('AP-L07'));
+  const none = await run('headline: Cold brew kits\nprimary: Slow cold brew at home.');
+  const n = none.reports[0].findings.find((x) => x.id === 'AP-L07');
+  if (n) assert.equal(n.severity, 'info');
+});
+
 test('fix --write edits only the exact values in JSON and keeps the rest', () => {
   const dir = mkdtempSync(join(tmpdir(), 'adproof-'));
   const p = join(dir, 'ads.json');
