@@ -91,7 +91,7 @@ export function sentences(s) {
       if (ch === '.' && /[0-9]/.test(t[i + 1] || '')) continue;
       if (ch === '.') {
         let k = i - 1;
-        while (k >= start && /[A-Za-z.]/.test(t[k])) k--;
+        while (k >= start && i - k < 20 && /[A-Za-z.]/.test(t[k])) k--; // no abbreviation is longer
         const word = t.slice(k + 1, i + 1).toLowerCase();
         if (ABBR.has(word) || /^(?:[a-z]\.){2,}$/.test(word)) continue;
       }
