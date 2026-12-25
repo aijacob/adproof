@@ -107,7 +107,7 @@ export function offersIn(text) {
   const out = new Set();
   for (const m of text.matchAll(/\b\d{1,3}(?:\.\d)?\s?%/g)) out.add(m[0].replace(/\s/g, ''));
   for (const m of text.matchAll(/(?:\$|£|€|aed\s?|usd\s?|inr\s?|₹|sar\s?)\s?\d[\d,]*(?:\.\d{1,2})?/gi)) out.add(m[0].toLowerCase().replace(/\s/g, '').replace(/,/g, ''));
-  for (const m of text.matchAll(/\b\d[\d,]*(?:\.\d{1,2})?\s?(?:aed|usd|dirhams?|sar|inr)\b/gi)) out.add(m[0].toLowerCase().replace(/\s/g, '').replace(/,/g, ''));
+  for (const m of text.matchAll(/\b\d[\d,]{0,30}(?:\.\d{1,2})?\s?(?:aed|usd|dirhams?|sar|inr)\b/gi)) out.add(m[0].toLowerCase().replace(/\s/g, '').replace(/,/g, ''));
   for (const m of text.matchAll(/\bfree (?:shipping|delivery|trial|class|consultation|lesson|session|gift|demo|returns)\b/gi)) out.add(m[0].toLowerCase());
   return [...out];
 }
