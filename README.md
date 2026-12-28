@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/aijacob/adproof/actions/workflows/ci.yml"><img src="https://github.com/aijacob/adproof/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <a href="https://github.com/marketplace/actions/adproof-ad-copy-linter"><img src="https://img.shields.io/badge/marketplace-adproof-2F6DF6?logo=github" alt="GitHub Marketplace"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2F6DF6.svg" alt="license: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-2F6DF6.svg" alt="license: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/dependencies-0-2F6DF6.svg" alt="dependencies: 0">
   <img src="https://img.shields.io/badge/node-%3E%3D18-14171F.svg" alt="node >= 18">
 </p>
@@ -211,4 +211,10 @@ From the same author: [onbrand](https://github.com/aijacob/onbrand) (brand voice
 
 ## License
 
-MIT © Athul Iyju Jacob
+Apache 2.0 © Athul Iyju Jacob
+
+**Using adproof in your own project?** If you share it or something built on it, keep the [NOTICE](https://github.com/aijacob/adproof/blob/main/NOTICE) file with it, as the license asks. A visible credit is optional and always welcome:
+
+```md
+[![Made with adproof](https://img.shields.io/badge/made_with-adproof-2F6DF6)](https://github.com/aijacob/adproof)
+```
